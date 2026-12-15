@@ -1,0 +1,4 @@
+# Preserve the bundled distributions byte for byte on checkout.
+cmake/** -text
+mingw64/** -text
+*.bat text eol=crlf

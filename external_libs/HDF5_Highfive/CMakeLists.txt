@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.13)
+
+# Relocatable HighFive 3.3.0 + HDF5 2.2.0 package.
+# Libraries are built with MinGW; do not mix them with MSVC binaries.
+
+set(_EXTERNAL_LIB_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+if(CMAKE_CXX_STANDARD)
+  set(_HIGHFIVE_CXX_STANDARD "${CMAKE_CXX_STANDARD}")
+else()
+  set(_HIGHFIVE_CXX_STANDARD 14)
+endif()
+
+if(NOT TARGET HDF5::HDF5)
+  add_library(HDF5::HDF5 SHARED IMPORTED GLOBAL)
+  set_target_properties(HDF5::HDF5 PROPERTIES
+    IMPORTED_IMPLIB "${_EXTERNAL_LIB_ROOT}/HDF5/lib/libhdf5.dll.a"
+    IMPORTED_LOCATION "${_EXTERNAL_LIB_ROOT}/HDF5/bin/libhdf5.dll"
+    INTERFACE_INCLUDE_DIRECTORIES "${_EXTERNAL_LIB_ROOT}/HDF5/include"
+    INTERFACE_COMPILE_DEFINITIONS H5_BUILT_AS_DYNAMIC_LIB
+    INTERFACE_LINK_LIBRARIES shlwapi
+  )
+endif()
+
+if(NOT TARGET HighFive::HighFive)
+  add_library(HighFive::HighFive INTERFACE IMPORTED GLOBAL)
+  set_target_properties(HighFive::HighFive PROPERTIES
+    INTERFACE_INCLUDE_DIRECTORIES "${_EXTERNAL_LIB_ROOT}/HighFive/include"
+    INTERFACE_COMPILE_FEATURES cxx_std_14
+    INTERFACE_COMPILE_DEFINITIONS "HIGHFIVE_CXX_STD=${_HIGHFIVE_CXX_STANDARD}"
+    INTERFACE_LINK_LIBRARIES HDF5::HDF5
+  )
+endif()
+
+unset(_EXTERNAL_LIB_ROOT)
+unset(_HIGHFIVE_CXX_STANDARD)
